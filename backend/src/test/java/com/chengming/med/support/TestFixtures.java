@@ -1,9 +1,9 @@
 package com.chengming.med.support;
 
-import com.chengming.med.common.auth.CurrentUser;
-import com.chengming.med.common.auth.UserContext;
-
+import com.chengming.med.security.CurrentUser;
+import com.chengming.med.security.UserContext;
 import java.util.Set;
+
 
 public final class TestFixtures {
 

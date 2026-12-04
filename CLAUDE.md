@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目现状
 
-- `backend/` 已完成 Spring Boot 后端脚手架与 17 个业务/基础模块的实现，单元测试 92 个全部通过，详见 `docs/test/backend/BACKEND_TEST_REPORT.md`。
+- `backend/` 已完成 Spring Boot 后端脚手架与 17 个业务/基础模块的实现，采用标准分层结构（`controller` / `service` / `repository` / `dto` / `domain`），单元测试 92 个全部通过，详见 `docs/test/backend/BACKEND_TEST_REPORT.md`。
 - `frontend/` 尚未建立 Vue 应用脚手架；不要假设存在可用的前端构建命令。
 - `docs/design/ui/` 下已有 Vue 3 静态原型，仅用于 UI 演示，不是生产前端代码。
 - 后端已知缺口：知识文件上传解析、72 小时自动关闭定时任务、部分 P2 功能、真实模型供应商接入，详见 `backend/README.md` 与测试报告。
@@ -41,7 +41,7 @@ mysql -u root -p < docs/design/db/init_data.sql
 
 ## 目录结构
 
-- `backend/` — Spring Boot 后端服务
+- `backend/` — Spring Boot 后端服务，按标准分层组织：`controller/`（接口）、`service/`（业务）、`repository/`（数据访问）、`dto/`（按业务域分组的请求响应对象）、`domain/`（行记录与领域辅助）、`integration/ai/`（模型适配）、`config/`、`security/`、`exception/`、`common/response/`、`util/`
 - `frontend/` — Vue 前端应用
 - `docs/` — 项目文档与设计资产（PRD、模块计划、UI 原型等）
 

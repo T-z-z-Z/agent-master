@@ -1,6 +1,6 @@
 # 澄明医疗 · 后端服务
 
-基于 PRD 与模块计划实现的 Spring Boot 后端，采用模块化单体结构，每个业务模块独立目录，统一通过 `/api` 前缀提供接口。
+基于 PRD 与模块计划实现的 Spring Boot 后端，采用标准分层结构：Controller、Service、Repository、DTO、Domain 分别放置，统一通过 `/api` 前缀提供接口。
 
 ## 技术栈
 
@@ -18,29 +18,23 @@
 ```
 backend/
   src/main/java/com/chengming/med/
-    common/                  通用响应、异常、认证拦截、配置、审计
-    modules/
-      auth/                  认证与会话、RBAC
-      user/                  患者资料与健康基础信息
-      aigateway/             统一模型网关、超时、降级、调用日志
-      knowledge/             知识检索、审核、上下架与分类
-      consultation/          患者智能问诊与状态机
-      healthconsult/         疾病问答、用药指导、报告解读
-      healtharchive/         健康指标、趋势、报告与已发布病历
-      personal/              收藏、通知、注销
-      workbench/             医生工作台与接诊锁定
-      diagnosis/             辅助诊断、相似病例、知识检索
-      medicalrecord/         病历草稿、发布、修改留痕
-      doctorsettings/        医生资料与接诊状态
-      dashboard/             管理端数据看板
-      usermanagement/        管理端用户管理
-      modelmonitor/          模型调用监控、质量评分、坏例
-      systemsettings/        参数、权限、模型阈值、审计查询
-      demodata/              演示数据状态
-  src/test/java/             与模块对应的单元测试
+    MedApplication.java        启动入口
+    controller/                REST 接口层，按资源划分
+    service/                   业务规则、编排与事务边界
+    repository/                JDBC 数据访问
+    domain/                    行记录与领域辅助（状态机、红旗识别）
+    dto/                       请求/响应对象，按业务域分子包
+      auth/ user/ consultation/ knowledge/ healtharchive/ ...
+    integration/ai/            模型供应商适配与演示实现
+    config/                    Web、密码、模型供应商装配
+    security/                  会话、权限注解与认证拦截器
+    exception/                 业务异常与全局异常处理
+    common/response/           统一响应与分页结构
+    util/                      哈希与 JSON 工具
+  src/test/java/               与服务/安全/领域类对应的单元测试
 ```
 
-模块内保持 `Controller → Service → Repository` 三层，Controller 不写业务规则，Service 不依赖 HTTP 类型。
+分层约定：Controller 只做参数接收与响应包装；Service 承担业务规则与事务，不依赖 HTTP 类型；Repository 只负责 SQL 与行映射；DTO 不包含业务逻辑。
 
 ## 初始化数据库
 
