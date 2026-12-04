@@ -11,6 +11,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * 全局异常处理：业务异常返回明确状态码，未知异常记录日志后返回通用错误，避免泄露堆栈。
@@ -38,6 +39,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiResponse<Void>> handleMethod(HttpRequestMethodNotSupportedException ex) {
         return ResponseEntity.status(405).body(ApiResponse.error(405, "请求方法不支持"));
+    }
+
+    /**
+     * 浏览器会主动请求 /favicon.ico 等静态资源。找不到时返回 404 即可，
+     * 不应按服务端异常打印 ERROR 堆栈。
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleNoResource(NoResourceFoundException ex) {
+        return ResponseEntity.status(404).body(ApiResponse.error(404, "资源不存在"));
     }
 
     @ExceptionHandler(DataAccessException.class)
