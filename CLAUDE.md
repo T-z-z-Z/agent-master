@@ -4,13 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目现状
 
-项目处于初始化阶段：`backend/`、`frontend/`、`docs/` 均为空目录，技术栈尚未确定，当前没有可用的构建、lint、测试命令。在技术栈落地后，必须回到本文件补充对应的命令（含如何只运行单个测试），不要凭猜测执行命令。
+项目处于初始化阶段：`backend/`、`frontend/`、`docs/` 目录已建立，但尚未生成代码或脚手架。技术栈已确定：前端使用 Vue，后端使用 Spring Boot。当前还没有可用的构建、lint、测试命令；脚手架落地后必须回到本文件补充具体命令（含如何只运行单个测试），不要凭猜测执行命令。
+
+## 技术栈
+
+- 前端：Vue，代码放在 `frontend/`。具体版本、包管理器与构建工具在脚手架建立后确认，并补充到本文件。
+- 后端：Spring Boot，代码放在 `backend/`。具体版本与构建工具（Maven 或 Gradle）在工程建立后确认，并补充到本文件。
+- 设计原型：`docs/design/ui/` 下的静态 HTML/CSS/JS 仅用于 UI 演示，不是生产前端代码，不要与 `frontend/` 的 Vue 应用混淆。
 
 ## 目录结构
 
-- `backend/` — 后端服务
-- `frontend/` — 前端应用
-- `docs/` — 项目文档（设计、接口、决策记录等）
+- `backend/` — Spring Boot 后端服务
+- `frontend/` — Vue 前端应用
+- `docs/` — 项目文档与设计资产（PRD、模块计划、UI 原型等）
 
 三个目录的职责划分是固定的，新文件应放入对应目录；跨层共享的约定优先写进 `docs/`，而不是散落在代码注释里。
 
