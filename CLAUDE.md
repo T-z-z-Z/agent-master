@@ -4,13 +4,38 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目现状
 
-项目处于初始化阶段：`backend/`、`frontend/`、`docs/` 目录已建立，但尚未生成代码或脚手架。技术栈已确定：前端使用 Vue，后端使用 Spring Boot。当前还没有可用的构建、lint、测试命令；脚手架落地后必须回到本文件补充具体命令（含如何只运行单个测试），不要凭猜测执行命令。
+- `backend/` 已完成 Spring Boot 后端脚手架与 17 个业务/基础模块的实现，单元测试 92 个全部通过，详见 `docs/test/backend/BACKEND_TEST_REPORT.md`。
+- `frontend/` 尚未建立 Vue 应用脚手架；不要假设存在可用的前端构建命令。
+- `docs/design/ui/` 下已有 Vue 3 静态原型，仅用于 UI 演示，不是生产前端代码。
+- 后端已知缺口：知识文件上传解析、72 小时自动关闭定时任务、部分 P2 功能、真实模型供应商接入，详见 `backend/README.md` 与测试报告。
 
 ## 技术栈
 
 - 前端：Vue，代码放在 `frontend/`。具体版本、包管理器与构建工具在脚手架建立后确认，并补充到本文件。
-- 后端：Spring Boot，代码放在 `backend/`。具体版本与构建工具（Maven 或 Gradle）在工程建立后确认，并补充到本文件。
-- 设计原型：`docs/design/ui/` 下的静态 HTML/CSS/JS 仅用于 UI 演示，不是生产前端代码，不要与 `frontend/` 的 Vue 应用混淆。
+- 后端：Spring Boot 4.0.1 + Spring MVC + Spring JDBC，Java 23，Maven 3.9.12（已内置 `mvnw`），包根 `com.chengming.med`，代码放在 `backend/`。
+- 数据库：MySQL 8.0+，库名 `chengming_med`；建表与初始化脚本在 `docs/design/db/`。
+- 设计原型：`docs/design/ui/` 下的 Vue 3 静态原型仅用于 UI 演示，不是生产前端代码，不要与 `frontend/` 的 Vue 应用混淆。
+
+## 常用命令
+
+后端（在 `backend/` 下执行；Windows 使用 `mvnw.cmd`）：
+
+```bash
+./mvnw test                       # 运行全部单元测试
+./mvnw -Dtest=AuthServiceTest test  # 只运行单个测试类
+./mvnw -Dtest=AuthServiceTest#loginSuccessCreatesSessionAndReturnsUser test  # 单个测试方法
+./mvnw -DskipTests package        # 打包
+./mvnw spring-boot:run            # 启动，默认 8080
+```
+
+数据库初始化（在项目根目录执行）：
+
+```bash
+mysql -u root -p < docs/design/db/script.sql
+mysql -u root -p < docs/design/db/init_data.sql
+```
+
+启动时可用环境变量覆盖连接：`DB_URL`、`DB_USERNAME`、`DB_PASSWORD`、`SERVER_PORT`。演示账号统一密码 `demo1234`。测试不依赖数据库；需要集成验证时再启动本地 MySQL。
 
 ## 目录结构
 
