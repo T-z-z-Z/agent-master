@@ -35,7 +35,9 @@ mysql -u root -p < docs/design/db/script.sql
 mysql -u root -p < docs/design/db/init_data.sql
 ```
 
-启动时可用环境变量覆盖连接：`DB_URL`、`DB_USERNAME`、`DB_PASSWORD`、`SERVER_PORT`。演示账号统一密码 `demo1234`。测试不依赖数据库；需要集成验证时再启动本地 MySQL。
+本地连接推荐写在 `backend/.env`（复制 `backend/.env.example` 后填写），Spring Boot 启动时自动导入；`backend/.env` 已被 `.gitignore` 忽略，禁止提交真实密码。也可以用环境变量覆盖：`DB_URL`、`DB_USERNAME`、`DB_PASSWORD`、`SERVER_PORT`。演示账号统一密码 `demo1234`。测试不依赖数据库；需要集成验证时再启动本地 MySQL。
+
+在 IDEA 中直接运行 `MedApplication` 时，工作目录需为 `backend`，这样 `./.env` 才能被导入；如果工作目录不确定，使用环境变量或 `./mvnw spring-boot:run`。
 
 ## 目录结构
 

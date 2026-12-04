@@ -61,12 +61,20 @@ mysql -u root -p < ../docs/design/db/init_data.sql
 
 ## 启动
 
-```bash
-# 默认连接 127.0.0.1:3306/chengming_med，root 空密码
-cd backend
-./mvnw spring-boot:run
+推荐把本地数据库连接写在 `backend/.env`，启动时自动导入，不需要每次设置环境变量：
 
-# 或显式指定连接信息
+```bash
+cd backend
+cp .env.example .env
+# 编辑 .env，填入 DB_USERNAME / DB_PASSWORD
+./mvnw spring-boot:run
+```
+
+`.env` 已在 `.gitignore` 中，不会被提交。Spring Boot 会自动导入 `backend/.env`，同时兼容从项目根目录启动时读取；配置入口见 `src/main/resources/application.yml` 的 `spring.config.import`。
+
+也可以继续使用环境变量覆盖：
+
+```bash
 DB_URL="jdbc:mysql://127.0.0.1:3306/chengming_med?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false" \
 DB_USERNAME=root \
 DB_PASSWORD=your-password \
@@ -74,7 +82,7 @@ SERVER_PORT=8080 \
 ./mvnw spring-boot:run
 ```
 
-Windows 使用 `mvnw.cmd`。健康检查：`GET http://127.0.0.1:8080/api/health`。
+Windows 使用 `mvnw.cmd`。健康检查：`GET http://127.0.0.1:8080/api/health`，`database` 为 `up` 才表示连接成功。
 
 ## 测试
 
