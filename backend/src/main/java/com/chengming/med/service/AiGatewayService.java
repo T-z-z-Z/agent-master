@@ -5,6 +5,7 @@ import com.chengming.med.domain.ai.PromptTemplateRow;
 import com.chengming.med.dto.ai.AiCallRequest;
 import com.chengming.med.dto.ai.AiCallResult;
 import com.chengming.med.integration.ai.AiProvider;
+import com.chengming.med.integration.ai.MockAiProvider;
 import com.chengming.med.repository.AiGatewayRepository;
 import java.time.LocalDateTime;
 import java.util.concurrent.ExecutorService;
@@ -30,13 +31,16 @@ public class AiGatewayService {
     private static final String GENERIC_FALLBACK = "演示模式：AI 服务暂时不可用，已为您保留当前流程，请稍后重试或直接提交医生复核。";
 
     private final AiProvider aiProvider;
+    private final MockAiProvider fallbackProvider;
     private final AiGatewayRepository repository;
     private final int defaultTimeoutMs;
 
     public AiGatewayService(AiProvider aiProvider,
+                            MockAiProvider fallbackProvider,
                             AiGatewayRepository repository,
                             @Value("${app.ai.timeout-ms:5000}") int defaultTimeoutMs) {
         this.aiProvider = aiProvider;
+        this.fallbackProvider = fallbackProvider;
         this.repository = repository;
         this.defaultTimeoutMs = defaultTimeoutMs;
     }
@@ -72,20 +76,30 @@ public class AiGatewayService {
                     effective.userPrompt(), content, null);
             return new AiCallResult(content, false, modelName(model), logId, latency);
         } catch (TimeoutException ex) {
-            return degrade(request, model, prompt, startedAt, startNanos, fallback, "模型调用超时");
+            return degrade(request, model, prompt, startedAt, startNanos, fallback, "模型调用超时", effective);
         } catch (Exception ex) {
             return degrade(request, model, prompt, startedAt, startNanos, fallback,
-                    ex.getMessage() == null ? ex.getClass().getSimpleName() : ex.getMessage());
+                    ex.getMessage() == null ? ex.getClass().getSimpleName() : ex.getMessage(), effective);
         }
     }
 
     private AiCallResult degrade(AiCallRequest request, ModelConfigRow model, PromptTemplateRow prompt,
-                                 LocalDateTime startedAt, long startNanos, String fallback, String reason) {
+                                 LocalDateTime startedAt, long startNanos, String fallback, String reason,
+                                 AiCallRequest effective) {
         long latency = elapsedMs(startNanos);
         log.warn("AI 调用降级 scene={} task={} reason={}", request.scene(), request.taskType(), reason);
+        String content = fallback;
+        try {
+            String mockContent = fallbackProvider.generate(effective);
+            if (mockContent != null && !mockContent.isBlank()) {
+                content = mockContent;
+            }
+        } catch (RuntimeException ex) {
+            log.warn("Mock 回落失败: {}", ex.getMessage());
+        }
         Long logId = safeLog(request, model, prompt, startedAt, latency, "degraded", true,
-                request.userPrompt(), fallback, reason);
-        return new AiCallResult(fallback, true, modelName(model), logId, latency);
+                request.userPrompt(), content, reason);
+        return new AiCallResult(content, true, modelName(model), logId, latency);
     }
 
     private Long safeLog(AiCallRequest request, ModelConfigRow model, PromptTemplateRow prompt,
