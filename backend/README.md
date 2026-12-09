@@ -85,7 +85,7 @@ cd backend
 ./mvnw test
 ```
 
-最近一次结果：92 个单元测试全部通过。测试报告见 [`docs/test/backend/BACKEND_TEST_REPORT.md`](../docs/test/backend/BACKEND_TEST_REPORT.md)。
+最近一次结果：105 个单元测试全部通过。测试报告见 [`docs/test/backend/BACKEND_TEST_REPORT.md`](../docs/test/backend/BACKEND_TEST_REPORT.md)。
 
 ## 接口约定
 
@@ -110,7 +110,7 @@ cd backend
 
 ## 当前限制
 
-- 模型网关默认使用 `MockAiProvider` 演示实现，未接入真实大模型供应商；接入时替换 `AiProvider` Bean 即可。
+- 模型网关支持 Mock（默认）与 DeepSeek 两种实现，通过 AI_PROVIDER 与 DEEPSEEK_API_KEY 切换；Key 只通过 backend/.env 或环境变量提供，不要提交到仓库。
 - 知识库当前通过 JSON 录入正文，PDF/DOCX/TXT 上传解析尚未实现。
 - 72 小时待处理自动关闭尚未接入定时任务；已有超时统计与禁用/撤回关闭能力。
 - 未实现批量审核、导出、语音输入、病历模板、管理员释放处理中问诊等 P2 项。

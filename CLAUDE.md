@@ -4,10 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目现状
 
-- `backend/` 已完成 Spring Boot 后端脚手架与 17 个业务/基础模块的实现，采用标准分层结构（`controller` / `service` / `repository` / `dto` / `domain`），单元测试 92 个全部通过，详见 `docs/test/backend/BACKEND_TEST_REPORT.md`。
+- `backend/` 已完成 Spring Boot 后端脚手架与 17 个业务/基础模块的实现，采用标准分层结构（`controller` / `service` / `repository` / `dto` / `domain`），单元测试 105 个全部通过，详见 `docs/test/backend/BACKEND_TEST_REPORT.md`。
 - `frontend/` 已完成 Vue 3 + Vite 前端应用，对接后端 87 个接口，覆盖患者、医生、管理员三端；联调结果见 `docs/test/frontend/FRONTEND_INTEGRATION_REPORT.md`，页面截图在 `docs/test/frontend/screenshots/`。
 - `docs/design/ui/` 下已有 Vue 3 静态原型，仅用于 UI 演示，不是生产前端代码；该原型作为设计文档资产保留在 `docs/`，不迁入 `frontend/`。
-- 后端已知缺口：知识文件上传解析、72 小时自动关闭定时任务、部分 P2 功能、真实模型供应商接入，详见 `backend/README.md` 与测试报告。
+- 后端已知缺口：知识文件上传解析、72 小时自动关闭定时任务、部分 P2 功能，详见 `backend/README.md` 与测试报告。
 
 ## 技术栈
 

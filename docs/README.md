@@ -23,6 +23,8 @@
 
 - [总体架构与依赖计划](design/plans/总体架构与依赖-plan.md)
 - 模块计划书：`design/plans/*-plan.md`（认证与权限、智能问诊、工作台、辅助诊断、病历管理、健康档案、个人中心、知识库管理、用户管理、数据看板、模型监控、系统设置、AI 模型网关、演示数据初始化等）
+- [DeepSeek 模型接入设计](superpowers/specs/2026-12-09-deepseek-integration-design.md)
+- [DeepSeek 模型接入实施计划](superpowers/plans/2026-12-09-deepseek-integration.md)
 - [数据库设计文档](design/db/)：建表脚本 `script.sql`、初始化数据 `init_data.sql` 与设计说明
 - [UI 静态原型](design/ui/index.html)：设计阶段产物，含 [截图](design/ui/screenshots/) 与 [说明](design/ui/README.md)
 
