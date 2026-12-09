@@ -43,7 +43,7 @@ mysql -u root -p < docs/design/db/init_data.sql
 
 - `backend/` — Spring Boot 后端服务，按标准分层组织：`controller/`（接口）、`service/`（业务）、`repository/`（数据访问）、`dto/`（按业务域分组的请求响应对象）、`domain/`（行记录与领域辅助）、`integration/ai/`（模型适配）、`config/`、`security/`、`exception/`、`common/response/`、`util/`
 - `frontend/` — Vue 前端应用
-- `docs/` — 项目文档与设计资产（PRD、模块计划、UI 原型等）
+- `docs/` — 项目文档与设计资产（PRD、模块计划、UI 原型、API 文档等）；完整接口文档在 `docs/api/chengming-med-api.md`
 
 三个目录的职责划分是固定的，新文件应放入对应目录；跨层共享的约定优先写进 `docs/`，而不是散落在代码注释里。
 

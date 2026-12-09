@@ -89,6 +89,8 @@ cd backend
 
 ## 接口约定
 
+完整 API 文档见 [`docs/api/chengming-med-api.md`](../docs/api/chengming-med-api.md)，包含 87 个接口的请求参数、响应模型、权限与错误码。
+
 - 统一响应：`{"code":0,"message":"ok","data":...}`，`code=0` 表示成功。
 - 认证：`Authorization: Bearer <token>`；未登录返回 401，权限不足返回 403。
 - 分页：`page` 从 1 开始，`pageSize` 有上限；返回 `items/total/page/pageSize`。
