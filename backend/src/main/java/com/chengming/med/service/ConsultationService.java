@@ -137,6 +137,7 @@ public class ConsultationService {
             repository.insertMessage(id, "ai", null, "text", reply, repository.nextSequence(id));
         } else {
             Map<String, Object> context = contextFor(row, merged, previousPatientMessages + 1, false);
+            context.put("conversationHistory", conversationHistory(id));
             AiCallResult result = aiGateway.call(new AiCallRequest(
                     "consultation", "consultation_chat", "consultation", id, text,
                     "演示模式：AI 服务暂时不可用，请继续描述症状，或直接生成分析并提交医生复核。",
@@ -166,7 +167,7 @@ public class ConsultationService {
         Map<String, Object> context = contextFor(row, symptom, patientMessages, redFlag);
         AiCallResult result = aiGateway.call(new AiCallRequest(
                 "consultation", "consultation_analysis", "consultation", id,
-                "请基于以下问诊信息生成结构化症状分析与就诊建议：" + context,
+                "请基于以下问诊信息生成结构化症状分析与就诊建议。",
                 fallbackAnalysis(symptom, redFlag), context));
 
         Map<String, Object> parsed = JsonUtil.readObject(result.content());
@@ -384,8 +385,7 @@ public class ConsultationService {
         );
     }
 
-    private Map<String, Object> contextFor(ConsultationRow row, SymptomRow symptom, int round, boolean redFlag) {
-        Map<String, Object> context = new HashMap<>();
+    private Map<String, Object> contextFor(ConsultationRow row, SymptomRow symptom, int round, boolean redFlag) {        Map<String, Object> context = new HashMap<>();
         context.put("chiefComplaint", row.chiefComplaint());
         context.put("round", round);
         context.put("redFlag", redFlag);
@@ -400,6 +400,18 @@ public class ConsultationService {
             context.put("symptomCategory", symptom.symptomCategory() == null ? "其他" : symptom.symptomCategory());
         }
         return context;
+    }
+
+    private String conversationHistory(long consultationId) {
+        List<MessageRow> messages = repository.listMessages(consultationId);
+        int from = Math.max(0, messages.size() - 20);
+        StringBuilder text = new StringBuilder();
+        for (int i = from; i < messages.size(); i++) {
+            MessageRow message = messages.get(i);
+            text.append("patient".equals(message.senderType()) ? "患者：" : "助手：")
+                    .append(message.content()).append('\n');
+        }
+        return text.toString();
     }
 
     private List<String> missingForSubmit(SymptomRow symptom, int patientMessages, boolean redFlag) {

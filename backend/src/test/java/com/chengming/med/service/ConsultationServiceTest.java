@@ -239,4 +239,53 @@ class ConsultationServiceTest {
 
         assertThat(detail.messages()).hasSize(1);
     }
+
+    @Test
+    void sendMessageIncludesRecentHistoryInContext() {
+        when(repository.find(5)).thenReturn(row("in_progress", "low", null, null, null, 1L, 2));
+        when(repository.countMessagesBySender(5, "patient")).thenReturn(1);
+        when(repository.nextSequence(5)).thenReturn(2, 3);
+        when(repository.findSymptom(5)).thenReturn(symptom(true, true, false));
+        when(repository.listMessages(5)).thenReturn(List.of(
+                new MessageRow(1, "patient", 10L, "text", "咳嗽三天", 1, LocalDateTime.now()),
+                new MessageRow(2, "ai", null, "text", "请问有发热吗？", 2, LocalDateTime.now()),
+                new MessageRow(3, "patient", 10L, "text", "最近有点发热", 3, LocalDateTime.now())));
+        when(aiGateway.call(any())).thenReturn(new AiCallResult("请继续补充体温", false, "deepseek-chat", 1L, 10));
+        when(repository.find(5)).thenReturn(row("in_progress", "low", null, null, null, 1L, 3));
+
+        service.sendMessage(5, "最近有点发热");
+
+        org.mockito.ArgumentCaptor<com.chengming.med.dto.ai.AiCallRequest> captor =
+                org.mockito.ArgumentCaptor.forClass(com.chengming.med.dto.ai.AiCallRequest.class);
+        verify(aiGateway).call(captor.capture());
+        String history = captor.getValue().contextString("conversationHistory", "");
+        assertThat(history).contains("患者：咳嗽三天");
+        assertThat(history).contains("助手：请问有发热吗？");
+        assertThat(history).contains("患者：最近有点发热");
+        assertThat(history.indexOf("咳嗽三天")).isLessThan(history.indexOf("最近有点发热"));
+    }
+
+    @Test
+    void conversationHistoryIsCappedToLastTwentyMessages() {
+        List<MessageRow> messages = new java.util.ArrayList<>();
+        for (int i = 0; i < 25; i++) {
+            messages.add(new MessageRow(i + 1, "patient", 10L, "text", "消息" + i, i + 1, LocalDateTime.now()));
+        }
+        when(repository.find(5)).thenReturn(row("in_progress", "low", null, null, null, 1L, 2));
+        when(repository.countMessagesBySender(5, "patient")).thenReturn(1);
+        when(repository.nextSequence(5)).thenReturn(26, 27);
+        when(repository.findSymptom(5)).thenReturn(symptom(true, true, false));
+        when(repository.listMessages(5)).thenReturn(messages);
+        when(aiGateway.call(any())).thenReturn(new AiCallResult("继续", false, "deepseek-chat", 1L, 10));
+        when(repository.find(5)).thenReturn(row("in_progress", "low", null, null, null, 1L, 3));
+
+        service.sendMessage(5, "补充一句");
+
+        org.mockito.ArgumentCaptor<com.chengming.med.dto.ai.AiCallRequest> captor =
+                org.mockito.ArgumentCaptor.forClass(com.chengming.med.dto.ai.AiCallRequest.class);
+        verify(aiGateway).call(captor.capture());
+        String history = captor.getValue().contextString("conversationHistory", "");
+        assertThat(history).doesNotContain("消息0");
+        assertThat(history).contains("消息24");
+    }
 }
