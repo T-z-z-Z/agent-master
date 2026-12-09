@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `backend/` 已完成 Spring Boot 后端脚手架与 17 个业务/基础模块的实现，采用标准分层结构（`controller` / `service` / `repository` / `dto` / `domain`），单元测试 92 个全部通过，详见 `docs/test/backend/BACKEND_TEST_REPORT.md`。
 - `frontend/` 已完成 Vue 3 + Vite 前端应用，对接后端 87 个接口，覆盖患者、医生、管理员三端；联调结果见 `docs/test/frontend/FRONTEND_INTEGRATION_REPORT.md`，页面截图在 `docs/test/frontend/screenshots/`。
-- `docs/design/ui/` 下已有 Vue 3 静态原型，仅用于 UI 演示，不是生产前端代码。
+- `docs/design/ui/` 下已有 Vue 3 静态原型，仅用于 UI 演示，不是生产前端代码；该原型作为设计文档资产保留在 `docs/`，不迁入 `frontend/`。
 - 后端已知缺口：知识文件上传解析、72 小时自动关闭定时任务、部分 P2 功能、真实模型供应商接入，详见 `backend/README.md` 与测试报告。
 
 ## 技术栈
@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 前端：Vue 3.5（`<script setup>`）+ Vite 7 + Vue Router 4，使用 JavaScript；代码放在 `frontend/`，使用 npm 管理依赖。
 - 后端：Spring Boot 4.0.1 + Spring MVC + Spring JDBC，Java 23，Maven 3.9.12（已内置 `mvnw`），包根 `com.chengming.med`，代码放在 `backend/`。
 - 数据库：MySQL 8.0+，库名 `chengming_med`；建表与初始化脚本在 `docs/design/db/`。
-- 设计原型：`docs/design/ui/` 下的 Vue 3 静态原型仅用于 UI 演示，不是生产前端代码，不要与 `frontend/` 的 Vue 应用混淆。
+- 设计原型：`docs/design/ui/` 下的 Vue 3 静态原型仅用于 UI 演示，不是生产前端代码，不要与 `frontend/` 的 Vue 应用混淆；按约定保留在 `docs/`，不移动。
 
 ## 常用命令
 
@@ -54,7 +54,9 @@ mysql -u root -p < docs/design/db/init_data.sql
 
 - `backend/` — Spring Boot 后端服务，按标准分层组织：`controller/`（接口）、`service/`（业务）、`repository/`（数据访问）、`dto/`（按业务域分组的请求响应对象）、`domain/`（行记录与领域辅助）、`integration/ai/`（模型适配）、`config/`、`security/`、`exception/`、`common/response/`、`util/`
 - `frontend/` — Vue 3 应用：`src/api/`（fetch 封装与 87 个接口方法）、`src/stores/`（会话与提示）、`src/router/`（路由、角色与权限守卫）、`src/components/`（布局与通用组件）、`src/views/{patient,doctor,admin}/`（三端页面）、`src/styles/main.css`（设计令牌）
-- `docs/` — 项目文档与设计资产（PRD、模块计划、UI 原型、API 文档等）；完整接口文档在 `docs/api/chengming-med-api.md`，前后端联调报告在 `docs/test/frontend/`
+- `docs/` — 项目文档与设计资产（PRD、模块计划、UI 原型、API 文档等）；文档索引在 `docs/README.md`，完整接口文档在 `docs/api/chengming-med-api.md`，前后端联调报告在 `docs/test/frontend/`
+
+目录归属规则：生产前端代码、构建配置与前端依赖清单放在 `frontend/`；后端源码、构建配置与数据库相关配置放在 `backend/`；项目级文档、设计资产、接口文档与测试报告放在 `docs/`。根目录只保留 `CLAUDE.md`、`.gitignore` 等仓库级文件。模块根目录的 `README.md` 作为模块入口说明保留在原模块，不强制迁入 `docs/`。`docs/design/ui/` 的静态原型属于设计文档资产，继续留在 `docs/`。
 
 三个目录的职责划分是固定的，新文件应放入对应目录；跨层共享的约定优先写进 `docs/`，而不是散落在代码注释里。
 
