@@ -115,7 +115,7 @@ goto :done
 echo.
 echo Demo accounts ^(password: demo1234^):
 echo   patient@demo   doctor@demo   admin@demo   content@demo
-echo Close the two service windows to stop the services.
+echo Close the two service windows or run stop.bat to stop the services.
 echo.
 endlocal
 exit /b 0
