@@ -44,7 +44,7 @@ class DeepSeekAiProviderTest {
         final List<HttpRequest> requests = new ArrayList<>();
 
         StubProvider() {
-            super("https://api.deepseek.com", "sk-test", "deepseek-chat", 25000);
+            super("https://api.deepseek.com", "sk-test", "deepseek-flash", 25000);
         }
 
         @Override
@@ -67,7 +67,8 @@ class DeepSeekAiProviderTest {
         assertThat(sent.headers().firstValue("Authorization")).contains("Bearer sk-test");
         Map<String, Object> body = JsonUtil.readObject(
                 provider.buildRequestBody(CHAT, false, null));
-        assertThat(body.get("model")).isEqualTo("deepseek-chat");
+        assertThat(body.get("model")).isEqualTo("deepseek-flash");
+        assertThat(body.get("reasoning_effort")).isEqualTo("none");
         assertThat(body.get("temperature")).isEqualTo(0.4);
         assertThat(String.valueOf(body.get("messages")))
                 .contains("我咳嗽三天了").contains("round").contains("智能问诊助手");

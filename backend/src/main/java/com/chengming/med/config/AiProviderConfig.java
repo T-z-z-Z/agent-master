@@ -24,7 +24,7 @@ public class AiProviderConfig {
                                  @Value("${app.ai.provider:mock}") String provider,
                                  @Value("${app.ai.deepseek.base-url:https://api.deepseek.com}") String baseUrl,
                                  @Value("${app.ai.deepseek.api-key:}") String apiKey,
-                                 @Value("${app.ai.deepseek.model:deepseek-chat}") String model,
+                                 @Value("${app.ai.deepseek.model:deepseek-flash}") String model,
                                  @Value("${app.ai.deepseek.timeout-ms:25000}") int timeoutMs) {
         if ("deepseek".equalsIgnoreCase(provider) && apiKey != null && !apiKey.isBlank()) {
             return new DeepSeekAiProvider(baseUrl, apiKey, model, timeoutMs);

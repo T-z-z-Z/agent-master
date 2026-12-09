@@ -250,7 +250,7 @@ class ConsultationServiceTest {
                 new MessageRow(1, "patient", 10L, "text", "咳嗽三天", 1, LocalDateTime.now()),
                 new MessageRow(2, "ai", null, "text", "请问有发热吗？", 2, LocalDateTime.now()),
                 new MessageRow(3, "patient", 10L, "text", "最近有点发热", 3, LocalDateTime.now())));
-        when(aiGateway.call(any())).thenReturn(new AiCallResult("请继续补充体温", false, "deepseek-chat", 1L, 10));
+        when(aiGateway.call(any())).thenReturn(new AiCallResult("请继续补充体温", false, "deepseek-flash", 1L, 10));
         when(repository.find(5)).thenReturn(row("in_progress", "low", null, null, null, 1L, 3));
 
         service.sendMessage(5, "最近有点发热");
@@ -276,7 +276,7 @@ class ConsultationServiceTest {
         when(repository.nextSequence(5)).thenReturn(26, 27);
         when(repository.findSymptom(5)).thenReturn(symptom(true, true, false));
         when(repository.listMessages(5)).thenReturn(messages);
-        when(aiGateway.call(any())).thenReturn(new AiCallResult("继续", false, "deepseek-chat", 1L, 10));
+        when(aiGateway.call(any())).thenReturn(new AiCallResult("继续", false, "deepseek-flash", 1L, 10));
         when(repository.find(5)).thenReturn(row("in_progress", "low", null, null, null, 1L, 3));
 
         service.sendMessage(5, "补充一句");

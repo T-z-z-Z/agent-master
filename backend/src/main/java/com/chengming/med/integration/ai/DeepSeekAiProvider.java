@@ -82,6 +82,7 @@ public class DeepSeekAiProvider implements AiProvider {
                 Map.of("role", "user", "content", userContent(request, extraInstruction))));
         payload.put("temperature", 0.4);
         payload.put("max_tokens", 1200);
+        payload.put("reasoning_effort", "none");
         if (jsonMode) {
             payload.put("response_format", Map.of("type", "json_object"));
         }
@@ -96,7 +97,8 @@ public class DeepSeekAiProvider implements AiProvider {
             case "consultation_analysis" -> "你是临床辅助分析助手。根据问诊信息输出 JSON 对象，字段：summary、analysis、"
                     + "advice、suggestedDepartmentCode、urgency、riskLevel、symptomCategory、careAdvice、visitSignals。"
                     + "suggestedDepartmentCode 只能取 general、respiratory、cardiology、dermatology、pediatrics、ent。"
-                    + "riskLevel 只能取 low、medium、high。只输出 JSON，不要解释。";
+                    + "riskLevel 只能取 low、medium、high。careAdvice 和 visitSignals 必须是字符串数组。"
+                    + "urgency 用中文描述，如「立即就医」「尽快门诊」「2-3 天内门诊」。只输出 JSON，不要解释。";
             case "health_disease" -> "你是健康科普助手。用通俗中文回答疑问，优先依据提供的知识库内容，"
                     + "不提供个体化诊疗与处方。";
             case "health_medication" -> "你是用药科普助手。只提供通用安全原则，不给出个体化剂量与处方，提醒遵医嘱。";

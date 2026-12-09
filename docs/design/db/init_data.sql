@@ -328,7 +328,7 @@ INSERT INTO `prompt_template` (`id`,`task_type`,`version`,`name`,`system_prompt`
 (9,'knowledge_classify',1,'知识分类','你是知识库整理助手，提取摘要、关键词并给出分类建议。','文档正文：{{document_text}}；请输出摘要、关键词与分类。','active',1,'2026-09-01 10:40:00');
 
 INSERT INTO `model_config` (`id`,`provider`,`model_name`,`is_default`,`timeout_ms`,`temperature`,`max_tokens`,`fail_rate_threshold`,`latency_threshold_ms`,`status`,`created_at`,`updated_at`) VALUES
-(1,'deepseek','deepseek-chat',1,30000,0.40,1200,3.00,15000,'active','2026-09-01 11:00:00','2026-12-09 08:00:00');
+(1,'deepseek','deepseek-flash',1,30000,0.40,1200,3.00,15000,'active','2026-09-01 11:00:00','2026-12-09 08:00:00');
 
 -- ============================================================
 -- 11. 模型调用记录（100 条）
