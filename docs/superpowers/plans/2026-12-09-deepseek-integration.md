@@ -101,7 +101,7 @@ class DeepSeekAiProviderTest {
         final List<HttpRequest> requests = new ArrayList<>();
 
         StubProvider() {
-            super("https://api.deepseek.com", "sk-test", "deepseek-chat", 25000);
+            super("https://api.deepseek.com", "sk-test", "deepseek-flash", 25000);
         }
 
         @Override
@@ -124,7 +124,7 @@ class DeepSeekAiProviderTest {
         assertThat(sent.headers().firstValue("Authorization")).contains("Bearer sk-test");
         Map<String, Object> body = JsonUtil.readObject(
                 provider.buildRequestBody(CHAT, false, null));
-        assertThat(body.get("model")).isEqualTo("deepseek-chat");
+        assertThat(body.get("model")).isEqualTo("deepseek-flash");
         assertThat(body.get("temperature")).isEqualTo(0.4);
         assertThat(String.valueOf(body.get("messages")))
                 .contains("我咳嗽三天了").contains("round").contains("智能问诊助手");
@@ -264,14 +264,14 @@ class AiProviderConfigTest {
     @Test
     void defaultsToMock() {
         assertThat(config.aiProvider(mock, "mock",
-                "https://api.deepseek.com", "", "deepseek-chat", 25000))
+                "https://api.deepseek.com", "", "deepseek-flash", 25000))
                 .isSameAs(mock);
     }
 
     @Test
     void selectsDeepSeekWhenConfiguredAndKeyPresent() {
         AiProvider provider = config.aiProvider(mock, "deepseek",
-                "https://api.deepseek.com", "sk-test", "deepseek-chat", 25000);
+                "https://api.deepseek.com", "sk-test", "deepseek-flash", 25000);
 
         assertThat(provider).isInstanceOf(DeepSeekAiProvider.class);
     }
@@ -279,7 +279,7 @@ class AiProviderConfigTest {
     @Test
     void deepseekWithoutKeyFallsBackToMock() {
         assertThat(config.aiProvider(mock, "deepseek",
-                "https://api.deepseek.com", "  ", "deepseek-chat", 25000))
+                "https://api.deepseek.com", "  ", "deepseek-flash", 25000))
                 .isSameAs(mock);
     }
 }
@@ -300,7 +300,7 @@ public AiProvider aiProvider(MockAiProvider mockAiProvider,
                              @Value("${app.ai.provider:mock}") String provider,
                              @Value("${app.ai.deepseek.base-url:https://api.deepseek.com}") String baseUrl,
                              @Value("${app.ai.deepseek.api-key:}") String apiKey,
-                             @Value("${app.ai.deepseek.model:deepseek-chat}") String model,
+                             @Value("${app.ai.deepseek.model:deepseek-flash}") String model,
                              @Value("${app.ai.deepseek.timeout-ms:25000}") int timeoutMs) {
     if ("deepseek".equalsIgnoreCase(provider) && apiKey != null && !apiKey.isBlank()) {
         return new DeepSeekAiProvider(baseUrl, apiKey, model, timeoutMs);
@@ -319,7 +319,7 @@ public AiProvider aiProvider(MockAiProvider mockAiProvider,
     deepseek:
       base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
       api-key: ${DEEPSEEK_API_KEY:}
-      model: ${DEEPSEEK_MODEL:deepseek-chat}
+      model: ${DEEPSEEK_MODEL:deepseek-flash}
       timeout-ms: ${DEEPSEEK_TIMEOUT_MS:25000}
 ```
 
@@ -331,7 +331,7 @@ AI_PROVIDER=mock
 # DeepSeek（AI_PROVIDER=deepseek 时必填；Key 不要提交到仓库）
 # DEEPSEEK_API_KEY=sk-your-key
 # DEEPSEEK_BASE_URL=https://api.deepseek.com
-# DEEPSEEK_MODEL=deepseek-chat
+# DEEPSEEK_MODEL=deepseek-flash
 # DEEPSEEK_TIMEOUT_MS=25000
 ```
 
@@ -492,7 +492,7 @@ business fallback copy, keeping the degraded flag and call log honest."
                 new MessageRow(1, "patient", 10L, "text", "咳嗽三天", 1, LocalDateTime.now()),
                 new MessageRow(2, "ai", null, "text", "请问有发热吗？", 2, LocalDateTime.now()),
                 new MessageRow(3, "patient", 10L, "text", "最近有点发热", 3, LocalDateTime.now())));
-        when(aiGateway.call(any())).thenReturn(new AiCallResult("请继续补充体温", false, "deepseek-chat", 1L, 10));
+        when(aiGateway.call(any())).thenReturn(new AiCallResult("请继续补充体温", false, "deepseek-flash", 1L, 10));
         when(repository.find(5)).thenReturn(row("in_progress", "low", null, null, null, 1L, 3));
 
         service.sendMessage(5, "最近有点发热");
@@ -518,7 +518,7 @@ business fallback copy, keeping the degraded flag and call log honest."
         when(repository.nextSequence(5)).thenReturn(26, 27);
         when(repository.findSymptom(5)).thenReturn(symptom(true, true, false));
         when(repository.listMessages(5)).thenReturn(messages);
-        when(aiGateway.call(any())).thenReturn(new AiCallResult("继续", false, "deepseek-chat", 1L, 10));
+        when(aiGateway.call(any())).thenReturn(new AiCallResult("继续", false, "deepseek-flash", 1L, 10));
         when(repository.find(5)).thenReturn(row("in_progress", "low", null, null, null, 1L, 3));
 
         service.sendMessage(5, "补充一句");
@@ -605,14 +605,14 @@ assembly to the provider."
 
 **Interfaces:**
 - Consumes: 无代码接口。
-- Produces: 已初始化数据库的一次性更新脚本；模型监控显示 `deepseek / deepseek-chat`。
+- Produces: 已初始化数据库的一次性更新脚本；模型监控显示 `deepseek / deepseek-flash`。
 
 - [ ] **Step 1: 更新种子数据**
 
 `docs/design/db/init_data.sql` 中该行改为：
 
 ```sql
-(1,'deepseek','deepseek-chat',1,30000,0.40,1200,3.00,15000,'active','2026-09-01 11:00:00','2026-12-09 08:00:00');
+(1,'deepseek','deepseek-flash',1,30000,0.40,1200,3.00,15000,'active','2026-09-01 11:00:00','2026-12-09 08:00:00');
 ```
 
 - [ ] **Step 2: 新增一次性更新脚本**
@@ -623,7 +623,7 @@ assembly to the provider."
 -- 已初始化数据库的一次性更新：把默认模型从演示占位切换为 DeepSeek。
 UPDATE `model_config`
 SET `provider` = 'deepseek',
-    `model_name` = 'deepseek-chat',
+    `model_name` = 'deepseek-flash',
     `timeout_ms` = 30000,
     `latency_threshold_ms` = 15000,
     `updated_at` = NOW(3)
@@ -679,7 +679,7 @@ Expected: `Query OK, 1 row affected`（按本地库实际情况）。
 
 - [ ] **Step 3: 真实 Key 冒烟**
 
-前置：用户已把 Key 写入 `backend/.env`（例如 `DEEPSEEK_API_KEY=sk-...`），并设置 `AI_PROVIDER=deepseek`、`DEEPSEEK_MODEL=deepseek-chat`。以下命令均在项目根目录执行。
+前置：用户已把 Key 写入 `backend/.env`（例如 `DEEPSEEK_API_KEY=sk-...`），并设置 `AI_PROVIDER=deepseek`、`DEEPSEEK_MODEL=deepseek-flash`。以下命令均在项目根目录执行。
 
 1. 停止当前占用 8080 的后端进程，重新启动：`cd backend && ./mvnw spring-boot:run`。
 2. 确认模型名可用（不打印 Key）：
@@ -706,7 +706,7 @@ curl -s -X POST http://127.0.0.1:8080/api/patient/health-consultations \
 
 Expected: `code:0`，`data.sourceType` 为 `ai`，`data.degraded` 为 `false`，`data.answer` 是模型生成的完整中文回答（不是固定的“关于用药…”模板）。
 
-4. 管理端模型监控确认最近调用的模型为 `deepseek-chat`、状态 `success`（登录 `admin@demo` 打开模型监控页面）。
+4. 管理端模型监控确认最近调用的模型为 `deepseek-flash`、状态 `success`（登录 `admin@demo` 打开模型监控页面）。
 
 - [ ] **Step 4: 失败回落冒烟**
 
@@ -742,3 +742,9 @@ git push origin main
 - **Type consistency:** `DeepSeekAiProvider` 构造函数、`buildRequestBody(request, jsonMode, extraInstruction)`、`AiGatewayService` 新构造参数、`conversationHistory` 键名在任务间一致。
 - **Review Focus:** 6 条均已绑定到具体测试或用例（见上方 Review Focus 段）。
 - **Proportion:** 计划与设计篇幅相当，代码块以测试为主。
+
+## 执行偏差记录（2026-12-09）
+
+- 真实账号的模型列表只有 `deepseek-flash` 与 `deepseek-v4-pro`，没有 `deepseek-chat`；默认模型、种子数据与一次性 SQL 均改为 `deepseek-flash`。
+- 实测 `deepseek-flash` 默认开启思考，小 `max_tokens` 下可能只返回 `reasoning_content`、正文为空；请求体增加 `reasoning_effort: none`，并新增断言（`DeepSeekAiProviderTest`）固定该行为。
+- 首次冒烟使用的 Key 被 DeepSeek 以 401 拒绝，确认是 Key 本身无效；换新 Key 后通过 `/models` 与聊天接口验证。

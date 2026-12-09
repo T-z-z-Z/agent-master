@@ -45,12 +45,12 @@
 新增 `integration/ai/DeepSeekAiProvider.java`，实现 `AiProvider`：
 
 - 使用 JDK 内置 `java.net.http.HttpClient`，`POST {baseUrl}/chat/completions`，`Authorization: Bearer <key>`，OpenAI 兼容请求体。
-- 请求体：`model`、`messages`、`temperature`、`max_tokens`，JSON 任务额外带 `response_format: {"type":"json_object"}`。
+- 请求体：`model`、`messages`、`temperature`、`max_tokens`、`reasoning_effort: none`，JSON 任务额外带 `response_format: {"type":"json_object"}`。关闭思考模式可避免小 `max_tokens` 下只返回 `reasoning_content`、正文为空。
 - 响应解析：取 `choices[0].message.content`；为空、非 2xx、网络异常、超时统一抛异常，由网关降级。
 - HTTP 客户端超时 25s（`DEEPSEEK_TIMEOUT_MS`），小于网关 30s 超时，保证由网关掌握降级决策。
 - 便于测试：把实际 HTTP 发送抽成可覆盖的方法（或用可注入的 `HttpClient`），单元测试不访问网络。
 
-模型名可配（`DEEPSEEK_MODEL`，默认 `deepseek-chat`）。截至 2026 年 DeepSeek 模型命名存在向 v4 系列迁移的说法，实施时会先用真实 Key 验证模型可用性（必要时改用 `deepseek-v4-flash` 等），不把模型名写死。
+模型名可配（`DEEPSEEK_MODEL`，默认 `deepseek-flash`）。2026-12-09 用真实 Key 验证账号可用模型为 `deepseek-flash` 与 `deepseek-v4-pro`，默认选 `deepseek-flash`；如账号可用模型变化，改这一项即可。
 
 ### 5.2 配置与装配
 
@@ -64,7 +64,7 @@ app:
     deepseek:
       base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
       api-key: ${DEEPSEEK_API_KEY:}
-      model: ${DEEPSEEK_MODEL:deepseek-chat}
+      model: ${DEEPSEEK_MODEL:deepseek-flash}
       timeout-ms: ${DEEPSEEK_TIMEOUT_MS:25000}
 ```
 
@@ -99,7 +99,7 @@ app:
 
 ### 5.6 超时与演示数据对齐
 
-- `docs/design/db/init_data.sql` 的 `model_config` 行改为 `deepseek / deepseek-chat`，`timeout_ms=30000`，`latency_threshold_ms=15000`。
+- `docs/design/db/init_data.sql` 的 `model_config` 行改为 `deepseek / deepseek-flash`，`timeout_ms=30000`，`latency_threshold_ms=15000`。
 - 为已初始化的本地库提供一次性 SQL（更新同一行），避免管理端仍显示 `claude-demo` 或误报延迟告警。
 - 种子里的 100 条 `model_call_log` 保留，作为演示数据。
 
